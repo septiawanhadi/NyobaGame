@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pasar Dunia - Auto Level 1 → Level 2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Pasar Dunia - Mobile Ready</title>
   <style>
     :root{
       --bg:#cfd8dc;
@@ -20,10 +20,7 @@
       --ink:#24313a;
 
       --accent:#ff9800;
-      --accent2:#ff5252;
       --accent3:#4caf50;
-
-      --shadow: rgba(0,0,0,.25);
     }
 
     *{ box-sizing:border-box; }
@@ -38,10 +35,23 @@
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
       overflow:hidden;
       color:var(--ink);
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select:none;
+    }
+
+    /* wrapper supaya board bisa di-scale */
+    #stage{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      margin-top: 10px;
     }
 
     .top-title{
-      margin-top:14px;
+      margin-top:8px;
       display:flex;
       align-items:center;
       gap:10px;
@@ -51,7 +61,6 @@
       border:1px solid rgba(255,255,255,.85);
       box-shadow: 0 12px 30px rgba(0,0,0,.12);
       backdrop-filter: blur(10px);
-      user-select:none;
     }
     .top-title b{ letter-spacing:.3px; }
     .kbd{
@@ -63,11 +72,11 @@
       box-shadow:0 2px 0 rgba(0,0,0,.08);
     }
 
+    /* BOARD (fixed logical size) */
     #game-board{
       width: 860px;
       height: 540px;
       position: relative;
-      margin-top: 14px;
       border-radius: 28px;
       border: 12px solid var(--wood-dark);
       box-shadow: 0 20px 60px rgba(0,0,0,.28);
@@ -77,9 +86,10 @@
         radial-gradient(circle at 10px 10px, rgba(255,255,255,.18) 0 6px, transparent 7px) 0 0/40px 40px,
         radial-gradient(circle at 30px 30px, rgba(0,0,0,.06) 0 5px, transparent 6px) 0 0/40px 40px,
         linear-gradient(180deg, var(--grass2), var(--grass1));
+
+      transform-origin: top center;
     }
 
-    /* vignette */
     #game-board::after{
       content:"";
       position:absolute;
@@ -101,7 +111,6 @@
       z-index:2;
     }
 
-    /* jalan */
     .path{
       position:absolute;
       inset:0;
@@ -160,7 +169,6 @@
     }
     .chip.green{ background: rgba(76,175,80,.14); border-color: rgba(76,175,80,.35); }
 
-    /* progress */
     .progress{
       position:absolute;
       top:70px;
@@ -187,12 +195,8 @@
       border: 1px solid rgba(0,0,0,.06);
       white-space:nowrap;
     }
-    .pill.on{
-      background: rgba(255,152,0,.18);
-      border-color: rgba(255,152,0,.28);
-    }
+    .pill.on{ background: rgba(255,152,0,.18); border-color: rgba(255,152,0,.28); }
 
-    /* hint */
     #hint-bar{
       position:absolute;
       left:50%;
@@ -208,7 +212,6 @@
       box-shadow: 0 16px 40px rgba(0,0,0,.22);
       border: 1px solid rgba(255,255,255,.12);
       backdrop-filter: blur(10px);
-      user-select:none;
     }
     #hint-bar b{
       color:#fff;
@@ -218,7 +221,6 @@
       border:1px solid rgba(255,255,255,.16);
     }
 
-    /* toast */
     #toast{
       position:absolute;
       left:50%;
@@ -236,12 +238,8 @@
       transition: opacity .18s ease, transform .18s ease;
       white-space:nowrap;
     }
-    #toast.show{
-      opacity:1;
-      transform:translateX(-50%) translateY(-6px);
-    }
+    #toast.show{ opacity:1; transform:translateX(-50%) translateY(-6px); }
 
-    /* shadows */
     .shadow{
       position:absolute;
       background: rgba(0,0,0,0.22);
@@ -259,7 +257,6 @@
       align-items:center;
       justify-content:center;
       font-size: 50px;
-      user-select:none;
       pointer-events:none;
       transform-origin: 50% 70%;
       filter: drop-shadow(0 10px 8px rgba(0,0,0,.18));
@@ -271,7 +268,7 @@
       to{ transform: translateY(-3px) scaleX(var(--flip,1)); }
     }
 
-    /* KIOS: layout dibuat aman (tidak saling menutup) */
+    /* kios (rapih, tidak saling nutup) */
     .kios{
       width: 210px;
       height: 150px;
@@ -287,13 +284,11 @@
       flex-direction:column;
       align-items:center;
       justify-content:flex-end;
-      padding: 46px 12px 14px; /* space untuk kepala + canopy */
+      padding: 46px 12px 14px;
       text-align:center;
       gap:6px;
-      overflow: visible; /* biar emoji kepala boleh keluar */
+      overflow: visible;
     }
-
-    /* canopy */
     .kios::before{
       content:"";
       position:absolute;
@@ -305,13 +300,11 @@
       box-shadow: 0 10px 18px rgba(0,0,0,.22);
       border: 2px solid rgba(255,255,255,.25);
       background: repeating-linear-gradient(90deg, #ef5350 0 20px, #fff 20px 40px);
-      z-index: 1; /* canopy di belakang kepala */
+      z-index: 1;
     }
     .kios.green::before{
       background: repeating-linear-gradient(90deg, #4caf50 0 20px, #fff 20px 40px);
     }
-
-    /* shine panel */
     .kios::after{
       content:"";
       position:absolute;
@@ -321,34 +314,28 @@
       pointer-events:none;
       z-index: 0;
     }
-
-    /* kepala penjual */
     .seller{
       position:absolute;
       top:-28px;
       left:50%;
       transform:translateX(-50%);
       font-size: 66px;
-      z-index: 2; /* di atas canopy */
+      z-index: 2;
       filter: drop-shadow(0 10px 8px rgba(0,0,0,.18));
       pointer-events:none;
     }
-
     .kios-title{
       position:relative;
       z-index: 2;
       font-size: 14px;
-      letter-spacing:.2px;
-      line-height:1.1;
       padding:6px 10px;
       border-radius: 999px;
       background: rgba(0,0,0,.18);
       border: 1px solid rgba(255,255,255,.18);
       width: fit-content;
       margin: 0 auto;
+      white-space:nowrap;
     }
-
-    /* tag barang DIPISAH jelas, jadi tidak numpuk nama */
     .item-tag{
       position:relative;
       z-index: 2;
@@ -491,12 +478,77 @@
       transform: translateY(3px);
       box-shadow: 0 7px 0 rgba(160, 90, 0, .65);
     }
-    button.secondary:active{
-      box-shadow: 0 7px 0 rgba(0,0,0,.25);
+    button.secondary:active{ box-shadow: 0 7px 0 rgba(0,0,0,.25); }
+
+    /* ===== MOBILE CONTROLS ===== */
+    #mobile-controls{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: calc(10px + env(safe-area-inset-bottom)) 14px 14px;
+      display:none;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-end;
+      z-index: 9999;
+      pointer-events:none; /* container tidak mengganggu */
     }
 
-    @media (max-width: 920px){
-      #game-board{ transform: scale(.92); transform-origin: top center; }
+    .pad, .btnA{
+      pointer-events:auto;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.15);
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .pad{
+      width: 160px;
+      height: 160px;
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap:10px;
+      place-items:center;
+    }
+    .pad button{
+      width: 44px;
+      height: 44px;
+      padding:0;
+      border-radius: 14px;
+      box-shadow: 0 8px 0 rgba(0,0,0,.18);
+      background: linear-gradient(180deg, #fff, #ececec);
+      border: 1px solid rgba(0,0,0,.06);
+      font-weight: 1000;
+    }
+
+    .btnA{
+      width: 120px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+    }
+    .btnA button{
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #b9f6ca, #4caf50);
+      box-shadow: 0 12px 0 rgba(16,120,55,.65);
+      color:#0e2a18;
+      font-weight: 1100;
+      border: 0;
+    }
+    .btnA small{
+      font-weight: 900;
+      opacity:.7;
+    }
+
+    /* tampilkan kontrol hanya di device touch */
+    @media (hover: none) and (pointer: coarse){
+      #mobile-controls{ display:flex; }
+      .top-title .kbd{ display:none; } /* biar ga rame di mobile */
     }
   </style>
 </head>
@@ -508,67 +560,93 @@
     <span class="kbd">SPASI</span>
   </div>
 
-  <div id="game-board">
-    <div class="light-spot"></div>
-    <div class="path"></div>
+  <div id="stage">
+    <div id="game-board">
+      <div class="light-spot"></div>
+      <div class="path"></div>
 
-    <div class="hud">
-      <div class="glass-card">💰 <span class="chip">Rp<span id="uang-val">0</span></span></div>
-      <div class="glass-card">📦 Tas: <span class="chip green" id="isi-tas">Kosong</span></div>
-    </div>
+      <div class="hud">
+        <div class="glass-card">💰 <span class="chip">Rp<span id="uang-val">0</span></span></div>
+        <div class="glass-card">📦 Tas: <span class="chip green" id="isi-tas">Kosong</span></div>
+      </div>
 
-    <div class="progress">
-      <span class="pill on" id="pill-level">Level: 1</span>
-      <span class="pill" id="pill-task">Misi: -</span>
-      <span class="pill" id="pill-status">Status: -</span>
-    </div>
+      <div class="progress">
+        <span class="pill on" id="pill-level">Level: 1</span>
+        <span class="pill" id="pill-task">Misi: -</span>
+        <span class="pill" id="pill-status">Status: -</span>
+      </div>
 
-    <div id="toast">Toast</div>
+      <div id="toast">Toast</div>
 
-    <!-- Kios Sari (Tomat) -->
-    <div class="shadow" style="width: 190px; height: 42px; top: 190px; left: 92px;"></div>
-    <div class="kios" id="obj-sari" style="top: 90px; left: 80px;">
-      <div class="seller">👩‍🌾</div>
-      <div class="kios-title">Ibu Sari</div>
-      <div class="item-tag">🍅 Tomat</div>
-    </div>
+      <!-- Kios Sari -->
+      <div class="shadow" style="width: 190px; height: 42px; top: 190px; left: 92px;"></div>
+      <div class="kios" id="obj-sari" style="top: 90px; left: 80px;">
+        <div class="seller">👩‍🌾</div>
+        <div class="kios-title">Ibu Sari</div>
+        <div class="item-tag">🍅 Tomat</div>
+      </div>
 
-    <!-- Kios Budi (Jeruk) - muncul saat Level 2 -->
-    <div class="shadow" id="shadow-budi" style="width: 190px; height: 42px; top: 190px; right: 92px; display:none;"></div>
-    <div class="kios green" id="obj-budi" style="top: 90px; right: 80px; display:none;">
-      <div class="seller">👨‍🌾</div>
-      <div class="kios-title">Pak Budi</div>
-      <div class="item-tag">🍊 Jeruk</div>
-    </div>
+      <!-- Kios Budi (muncul saat Level 2) -->
+      <div class="shadow" id="shadow-budi" style="width: 190px; height: 42px; top: 190px; right: 92px; display:none;"></div>
+      <div class="kios green" id="obj-budi" style="top: 90px; right: 80px; display:none;">
+        <div class="seller">👨‍🌾</div>
+        <div class="kios-title">Pak Budi</div>
+        <div class="item-tag">🍊 Jeruk</div>
+      </div>
 
-    <!-- Player -->
-    <div class="shadow" id="shadow-pemain" style="width: 44px; height: 16px;"></div>
-    <div class="interact-ring" id="ring"></div>
-    <div id="pemain">🧍‍♂️</div>
+      <!-- Player -->
+      <div class="shadow" id="shadow-pemain" style="width: 44px; height: 16px;"></div>
+      <div class="interact-ring" id="ring"></div>
+      <div id="pemain">🧍‍♂️</div>
 
-    <!-- Nenek -->
-    <div class="shadow" style="width: 64px; height: 22px; bottom: 98px; right: 98px;"></div>
-    <div class="npc" id="obj-nenek" style="bottom: 92px; right: 92px;">
-      <span style="font-size: 66px;">👵</span>
-      <span class="name-tag">Nenek</span>
-    </div>
+      <!-- Nenek -->
+      <div class="shadow" style="width: 64px; height: 22px; bottom: 98px; right: 98px;"></div>
+      <div class="npc" id="obj-nenek" style="bottom: 92px; right: 92px;">
+        <span style="font-size: 66px;">👵</span>
+        <span class="name-tag">Nenek</span>
+      </div>
 
-    <div id="hint-bar">Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 1.</div>
+      <div id="hint-bar">Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> (atau tombol A) untuk memulai Level 1.</div>
 
-    <!-- Modal -->
-    <div id="modal">
-      <div class="modal-backdrop"></div>
-      <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-head">
-          <span id="modal-title">Dialog</span>
-          <small id="modal-sub">Pasar Dunia</small>
+      <!-- Modal -->
+      <div id="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card" role="dialog" aria-modal="true">
+          <div class="modal-head">
+            <span id="modal-title">Dialog</span>
+            <small id="modal-sub">Pasar Dunia</small>
+          </div>
+          <div class="modal-body" id="modal-content"></div>
         </div>
-        <div class="modal-body" id="modal-content"></div>
       </div>
     </div>
   </div>
 
+  <!-- Mobile Controls -->
+  <div id="mobile-controls">
+    <div class="pad">
+      <div></div>
+      <button id="btnUp" aria-label="Up">▲</button>
+      <div></div>
+
+      <button id="btnLeft" aria-label="Left">◀</button>
+      <div></div>
+      <button id="btnRight" aria-label="Right">▶</button>
+
+      <div></div>
+      <button id="btnDown" aria-label="Down">▼</button>
+      <div></div>
+    </div>
+
+    <div class="btnA">
+      <button id="btnA" aria-label="Interact">A</button>
+      <small>Interaksi</small>
+    </div>
+  </div>
+
 <script>
+  const board = document.getElementById('game-board');
+
   const pemain = document.getElementById('pemain');
   const sPemain = document.getElementById('shadow-pemain');
   const hintBar = document.getElementById('hint-bar');
@@ -593,17 +671,25 @@
   let gameActive = true;
   let flip = 1;
 
-  // ===== GAME FLOW =====
-  // stage: "L1" -> "L2"
+  // game states
   let stage = "L1";
-
-  // L1: START -> MISSION -> DONE
-  let l1 = { state: "START" };
-
-  // L2: LOCKED -> START -> MISSION -> CHECKOUT -> DONE
-  let l2 = { state: "LOCKED", hasTomat:false, hasJeruk:false };
-
+  let l1 = { state: "START" }; // START -> MISSION -> DONE
+  let l2 = { state: "LOCKED", hasTomat:false, hasJeruk:false }; // LOCKED -> START -> MISSION -> CHECKOUT -> DONE
   let inventory = [];
+
+  // ==== Responsive scale for mobile ====
+  function fitBoard(){
+    const padding = 20;
+    const vw = window.innerWidth - padding;
+    // reserve bottom space for mobile controls if they appear
+    const controlsHeight = (window.matchMedia("(hover: none) and (pointer: coarse)").matches) ? 200 : 0;
+    const vh = window.innerHeight - padding - controlsHeight - 70; // 70 buat judul
+
+    const scale = Math.min(vw / (BW + 24), vh / (BH + 24), 1); // +24 kira2 border
+    board.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', fitBoard);
+  window.addEventListener('orientationchange', fitBoard);
 
   function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
   function dist(ax, ay, bx, by){ return Math.hypot(ax-bx, ay-by); }
@@ -627,7 +713,6 @@
     gameActive = true;
     updateQuestHints();
   }
-
   modal.addEventListener('click', (e)=>{
     if (e.target.classList.contains('modal-backdrop') && l1.state !== "START"){
       closeM();
@@ -635,11 +720,7 @@
   });
 
   function updateInventoryUI(){
-    if (inventory.length === 0){
-      tasEl.textContent = "Kosong";
-    } else {
-      tasEl.textContent = inventory.join(" & ");
-    }
+    tasEl.textContent = inventory.length ? inventory.join(" & ") : "Kosong";
   }
 
   function updateProgress(){
@@ -669,7 +750,6 @@
     ring.style.left = pPos.x + 'px';
     ring.style.top  = pPos.y + 'px';
 
-    // static sorting
     objSari.style.zIndex = 200;
     objBudi.style.zIndex = 200;
     document.getElementById('obj-nenek').style.zIndex = 430;
@@ -681,13 +761,13 @@
     // kios Sari meja
     if (nx < 80 + 210 && nx + 40 > 80 && ny < 90 + 150 && ny + 40 > 158) return true;
 
-    // kios Budi meja (kalau muncul)
+    // kios Budi meja
     if (objBudi.style.display !== "none"){
       const bx = BW - 80 - 210;
       if (nx < bx + 210 && nx + 40 > bx && ny < 90 + 150 && ny + 40 > 158) return true;
     }
 
-    // nenek bawah
+    // nenek
     const nenekX = BW - 92 - 66;
     const nenekY = BH - 92 - 66;
     if (nx < nenekX + 60 && nx + 40 > nenekX && ny < nenekY + 60 && ny + 40 > nenekY + 32) return true;
@@ -695,20 +775,17 @@
     return false;
   }
 
-  // movement
-  window.addEventListener('keydown', (e)=>{
+  // ===== Movement core (shared keyboard & mobile) =====
+  function move(dx, dy){
     if (!gameActive) return;
 
-    const speed = 14;
-    let nextX = pPos.x;
-    let nextY = pPos.y;
+    const nextX = pPos.x + dx;
+    const nextY = pPos.y + dy;
 
-    if (e.key === 'ArrowUp') nextY -= speed;
-    if (e.key === 'ArrowDown') nextY += speed;
-    if (e.key === 'ArrowLeft') { nextX -= speed; flip = 1; }
-    if (e.key === 'ArrowRight'){ nextX += speed; flip =  -1; }
+    if (dx < 0) flip = -1;
+    if (dx > 0) flip =  1;
 
-    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+    if (dx !== 0 || dy !== 0){
       pemain.classList.add('walk');
       pemain.textContent = "🏃‍♂️";
     }
@@ -720,8 +797,16 @@
 
     updateLayers();
     updateQuestHints();
-  });
+  }
 
+  // Keyboard
+  window.addEventListener('keydown', (e)=>{
+    const speed = 14;
+    if (e.key === 'ArrowUp') move(0, -speed);
+    if (e.key === 'ArrowDown') move(0, speed);
+    if (e.key === 'ArrowLeft') move(-speed, 0);
+    if (e.key === 'ArrowRight') move(speed, 0);
+  });
   window.addEventListener('keyup', (e)=>{
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
       pemain.classList.remove('walk');
@@ -729,7 +814,7 @@
     }
   });
 
-  // distances
+  // ===== Interaction =====
   function nearNenek(){ return dist(pPos.x, pPos.y, BW - 92 - 66, BH - 92 - 66) < 92; }
   function nearSari(){ return dist(pPos.x, pPos.y, 120, 170) < 120; }
   function nearBudi(){
@@ -742,24 +827,20 @@
 
     if (nearNenek()){
       showRing = true;
-      if (stage === "L1"){
-        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk bicara dengan Nenek (Level 1)";
-      } else {
-        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk bicara dengan Nenek (Level 2)";
-      }
+      hintBar.innerHTML = `Tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> untuk bicara dengan Nenek (${stage === "L1" ? "Level 1" : "Level 2"})`;
     } else if (nearSari()){
       if (stage === "L1" && l1.state === "MISSION"){
-        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk belanja 🍅 (Level 1)";
+        hintBar.innerHTML = `Tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> untuk belanja 🍅 (Level 1)`;
         showRing = true;
       } else if (stage === "L2" && l2.state === "MISSION" && !l2.hasTomat){
-        hintBar.innerHTML = "Tekan <b>SPASI</b> beli 🍅 Tomat";
+        hintBar.innerHTML = `Tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> beli 🍅 Tomat`;
         showRing = true;
       } else {
         hintBar.innerHTML = stage === "L1" ? "Lanjutkan misi Level 1…" : "Lanjutkan misi Level 2…";
       }
     } else if (nearBudi()){
       if (stage === "L2" && l2.state === "MISSION" && !l2.hasJeruk){
-        hintBar.innerHTML = "Tekan <b>SPASI</b> beli 🍊 Jeruk";
+        hintBar.innerHTML = `Tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> beli 🍊 Jeruk`;
         showRing = true;
       } else {
         hintBar.innerHTML = "Lanjutkan misi Level 2…";
@@ -767,12 +848,12 @@
     } else {
       if (stage === "L1"){
         hintBar.innerHTML =
-          (l1.state === "START") ? "Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 1." :
+          (l1.state === "START") ? `Dekati <b>Nenek</b> lalu tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> untuk memulai Level 1.` :
           (l1.state === "MISSION") ? "Pergi ke <b>Ibu Sari</b> beli 🍅 Tomat." :
           "Kembalikan 🍅 Tomat ke <b>Nenek</b>.";
       } else {
         hintBar.innerHTML =
-          (l2.state === "START") ? "Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 2." :
+          (l2.state === "START") ? `Dekati <b>Nenek</b> lalu tekan <b>${isTouchDevice() ? 'A' : 'SPASI'}</b> untuk memulai Level 2.` :
           (l2.state === "MISSION") ? "Beli <b>Tomat</b> & <b>Jeruk</b>." :
           (l2.state === "CHECKOUT") ? "Jawab kasir: hitung <b>kembalian</b>." :
           "Antar belanjaan ke <b>Nenek</b>.";
@@ -783,9 +864,7 @@
     updateProgress();
   }
 
-  // SPASI
-  window.addEventListener('keypress', (e)=>{
-    if (e.code !== 'Space') return;
+  function interact(){
     if (!gameActive) return;
 
     if (nearNenek()){
@@ -801,6 +880,10 @@
       if (stage === "L2" && l2.state === "MISSION" && !l2.hasJeruk) shop_L2("Jeruk");
       return;
     }
+  }
+
+  window.addEventListener('keypress', (e)=>{
+    if (e.code === 'Space') interact();
   });
 
   // ===== NENEK =====
@@ -815,7 +898,6 @@
           </div>
         `);
       } else if (l1.state === "DONE"){
-        // selesai Level 1 -> buka Level 2 otomatis
         openModal("Level 1 Selesai!", "Lanjut Level 2", `
           👵 <b>Nenek</b>: Makasih ya! Sekarang ada misi lagi 😊<br>
           <div class="row">
@@ -874,7 +956,7 @@
       👩‍🌾 Harga tomat <b>Rp2.000</b>.<br>
       Kamu bayar <b>Rp5.000</b> → berapa <b>kembaliannya</b>?<br>
       <div class="row">
-        <input type="number" id="ansL1" placeholder="Jawaban..." />
+        <input type="number" id="ansL1" placeholder="Jawaban..." inputmode="numeric" />
         <button onclick="payL1()">Bayar</button>
         <button class="secondary" onclick="closeM()">Batal</button>
       </div>
@@ -898,7 +980,6 @@
   }
 
   function unlockL2(){
-    // pindah stage + reset barang/uang untuk level 2
     stage = "L2";
     l2.state = "START";
     l2.hasTomat = false;
@@ -908,7 +989,6 @@
     updateInventoryUI();
     uangEl.textContent = "0";
 
-    // munculkan kios budi
     objBudi.style.display = "flex";
     shadowBudi.style.display = "block";
 
@@ -963,7 +1043,7 @@
       Bayar: <b>Rp10.000</b><br>
       Berapa kembaliannya?<br>
       <div class="row">
-        <input type="number" id="ansL2" placeholder="Jawaban..." />
+        <input type="number" id="ansL2" placeholder="Jawaban..." inputmode="numeric" />
         <button onclick="payL2()">Bayar</button>
       </div>
       <div class="row">
@@ -986,7 +1066,7 @@
     }
   }
 
-  // expose onclick
+  // expose
   window.closeM = closeM;
   window.startL1 = startL1;
   window.payL1 = payL1;
@@ -996,9 +1076,51 @@
   window.buyL2 = buyL2;
   window.payL2 = payL2;
 
+  // ===== Mobile Controls logic (hold to move) =====
+  const speed = 14;
+  let holdTimer = null;
+
+  function startHold(dx, dy){
+    move(dx, dy);
+    clearInterval(holdTimer);
+    holdTimer = setInterval(()=> move(dx, dy), 55);
+  }
+  function stopHold(){
+    clearInterval(holdTimer);
+    holdTimer = null;
+    pemain.classList.remove('walk');
+    pemain.textContent = "🧍‍♂️";
+  }
+
+  function bindHold(btn, dx, dy){
+    const down = (e)=>{ e.preventDefault(); startHold(dx, dy); };
+    const up = (e)=>{ e.preventDefault(); stopHold(); };
+
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  }
+
+  function isTouchDevice(){
+    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  }
+
+  // bind buttons
+  bindHold(document.getElementById('btnUp'), 0, -speed);
+  bindHold(document.getElementById('btnDown'), 0, speed);
+  bindHold(document.getElementById('btnLeft'), -speed, 0);
+  bindHold(document.getElementById('btnRight'), speed, 0);
+
+  document.getElementById('btnA').addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    interact();
+  });
+
   // init
   updateLayers();
   updateQuestHints();
+  fitBoard();
 </script>
 </body>
 </html>
