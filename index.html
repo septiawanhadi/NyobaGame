@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pasar Dunia - Auto Level 1 → Level 2</title>
+  <style>
+    :root{
+      --bg:#cfd8dc;
+      --grass1:#7cb342;
+      --grass2:#8bc34a;
+
+      --path1:#d7ccc8;
+      --path2:#c5b9b2;
+
+      --wood:#7a4b2a;
+      --wood-dark:#3e2723;
+
+      --ui: rgba(255,255,255,.84);
+      --ink:#24313a;
+
+      --accent:#ff9800;
+      --accent2:#ff5252;
+      --accent3:#4caf50;
+
+      --shadow: rgba(0,0,0,.25);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      background: radial-gradient(1200px 600px at 50% 0%, #e9eff3 0%, var(--bg) 60%, #b0bec5 100%);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      overflow:hidden;
+      color:var(--ink);
+    }
+
+    .top-title{
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+      backdrop-filter: blur(10px);
+      user-select:none;
+    }
+    .top-title b{ letter-spacing:.3px; }
+    .kbd{
+      font-size:12px;
+      padding:3px 8px;
+      border-radius:8px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.08);
+      box-shadow:0 2px 0 rgba(0,0,0,.08);
+    }
+
+    #game-board{
+      width: 860px;
+      height: 540px;
+      position: relative;
+      margin-top: 14px;
+      border-radius: 28px;
+      border: 12px solid var(--wood-dark);
+      box-shadow: 0 20px 60px rgba(0,0,0,.28);
+      overflow:hidden;
+
+      background:
+        radial-gradient(circle at 10px 10px, rgba(255,255,255,.18) 0 6px, transparent 7px) 0 0/40px 40px,
+        radial-gradient(circle at 30px 30px, rgba(0,0,0,.06) 0 5px, transparent 6px) 0 0/40px 40px,
+        linear-gradient(180deg, var(--grass2), var(--grass1));
+    }
+
+    /* vignette */
+    #game-board::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background: radial-gradient(closest-side at 50% 50%, transparent 60%, rgba(0,0,0,.24) 100%);
+      opacity:.75;
+      z-index: 999;
+      mix-blend-mode: multiply;
+    }
+
+    .light-spot{
+      position:absolute;
+      width:560px; height:560px;
+      left:-150px; top:-190px;
+      background: radial-gradient(circle, rgba(255,255,255,.35), transparent 65%);
+      filter: blur(2px);
+      pointer-events:none;
+      z-index:2;
+    }
+
+    /* jalan */
+    .path{
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      opacity:.95;
+    }
+    .path::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:112px;
+      width: 540px;
+      height: 370px;
+      transform: translateX(-50%);
+      border-radius: 240px;
+      background:
+        radial-gradient(circle at 12px 12px, rgba(255,255,255,.16) 0 6px, transparent 7px) 0 0/46px 46px,
+        linear-gradient(180deg, var(--path1), var(--path2));
+      box-shadow: inset 0 10px 0 rgba(255,255,255,.18), inset 0 -10px 0 rgba(0,0,0,.06);
+      opacity:.9;
+    }
+
+    /* HUD */
+    .hud{
+      position:absolute;
+      top:16px;
+      left:16px;
+      right:16px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      z-index:1200;
+      pointer-events:none;
+    }
+    .glass-card{
+      pointer-events:auto;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:18px;
+      background: var(--ui);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow: 0 14px 30px rgba(0,0,0,.12);
+      backdrop-filter: blur(12px);
+      font-weight: 900;
+    }
+    .chip{
+      font-weight:900;
+      padding:4px 10px;
+      border-radius:999px;
+      background: rgba(255,152,0,.14);
+      border: 1px solid rgba(255,152,0,.35);
+      white-space:nowrap;
+    }
+    .chip.green{ background: rgba(76,175,80,.14); border-color: rgba(76,175,80,.35); }
+
+    /* progress */
+    .progress{
+      position:absolute;
+      top:70px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:1200;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding:8px 12px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      box-shadow: 0 12px 30px rgba(0,0,0,.10);
+      user-select:none;
+    }
+    .pill{
+      font-size:12px;
+      font-weight:1000;
+      padding:4px 10px;
+      border-radius:999px;
+      background: rgba(0,0,0,.06);
+      border: 1px solid rgba(0,0,0,.06);
+      white-space:nowrap;
+    }
+    .pill.on{
+      background: rgba(255,152,0,.18);
+      border-color: rgba(255,152,0,.28);
+    }
+
+    /* hint */
+    #hint-bar{
+      position:absolute;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      width: 72%;
+      z-index:1200;
+      background: rgba(21,27,31,.88);
+      color: rgba(255,255,255,.95);
+      padding: 12px 14px;
+      border-radius: 999px;
+      text-align:center;
+      box-shadow: 0 16px 40px rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      user-select:none;
+    }
+    #hint-bar b{
+      color:#fff;
+      background: rgba(255,255,255,.12);
+      padding:2px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+    }
+
+    /* toast */
+    #toast{
+      position:absolute;
+      left:50%;
+      top:124px;
+      transform:translateX(-50%);
+      z-index:1300;
+      padding:10px 14px;
+      border-radius: 16px;
+      background: rgba(21,27,31,.88);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 16px 40px rgba(0,0,0,.22);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      white-space:nowrap;
+    }
+    #toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(-6px);
+    }
+
+    /* shadows */
+    .shadow{
+      position:absolute;
+      background: rgba(0,0,0,0.22);
+      border-radius: 50%;
+      filter: blur(7px);
+      z-index: 1;
+    }
+
+    /* Player */
+    #pemain{
+      width: 60px;
+      height: 60px;
+      position:absolute;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 50px;
+      user-select:none;
+      pointer-events:none;
+      transform-origin: 50% 70%;
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,.18));
+      transform: translateY(0) scaleX(var(--flip,1));
+    }
+    .walk{ animation: bob .18s infinite alternate; }
+    @keyframes bob{
+      from{ transform: translateY(0) scaleX(var(--flip,1)); }
+      to{ transform: translateY(-3px) scaleX(var(--flip,1)); }
+    }
+
+    /* KIOS: layout dibuat aman (tidak saling menutup) */
+    .kios{
+      width: 210px;
+      height: 150px;
+      position:absolute;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #8a5a35, var(--wood));
+      box-shadow: 0 10px 0 var(--wood-dark);
+      color:#fff;
+      font-weight:1000;
+      z-index: 200;
+
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-end;
+      padding: 46px 12px 14px; /* space untuk kepala + canopy */
+      text-align:center;
+      gap:6px;
+      overflow: visible; /* biar emoji kepala boleh keluar */
+    }
+
+    /* canopy */
+    .kios::before{
+      content:"";
+      position:absolute;
+      top:-46px;
+      left:-6%;
+      width:112%;
+      height:70px;
+      border-radius: 16px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.22);
+      border: 2px solid rgba(255,255,255,.25);
+      background: repeating-linear-gradient(90deg, #ef5350 0 20px, #fff 20px 40px);
+      z-index: 1; /* canopy di belakang kepala */
+    }
+    .kios.green::before{
+      background: repeating-linear-gradient(90deg, #4caf50 0 20px, #fff 20px 40px);
+    }
+
+    /* shine panel */
+    .kios::after{
+      content:"";
+      position:absolute;
+      inset: 14px 12px 14px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.16), transparent 45%);
+      pointer-events:none;
+      z-index: 0;
+    }
+
+    /* kepala penjual */
+    .seller{
+      position:absolute;
+      top:-28px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size: 66px;
+      z-index: 2; /* di atas canopy */
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,.18));
+      pointer-events:none;
+    }
+
+    .kios-title{
+      position:relative;
+      z-index: 2;
+      font-size: 14px;
+      letter-spacing:.2px;
+      line-height:1.1;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.18);
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    /* tag barang DIPISAH jelas, jadi tidak numpuk nama */
+    .item-tag{
+      position:relative;
+      z-index: 2;
+      font-size:12px;
+      font-weight:1000;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      color:#1e2a31;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+      width: fit-content;
+      margin: 0 auto;
+      white-space:nowrap;
+    }
+
+    /* NPC */
+    .npc{
+      position:absolute;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:3px;
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,.15));
+      z-index: 420;
+    }
+    .name-tag{
+      font-weight:1000;
+      background: rgba(255,255,255,.92);
+      border-radius: 10px;
+      padding: 2px 10px;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 8px 20px rgba(0,0,0,.12);
+      white-space:nowrap;
+    }
+
+    /* ring */
+    .interact-ring{
+      position:absolute;
+      width:120px;
+      height:120px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,152,0,.85);
+      box-shadow: 0 0 0 12px rgba(255,152,0,.12);
+      opacity:0;
+      pointer-events:none;
+      z-index: 5;
+      animation: pulse 1s infinite;
+      transform: translate(-30px, -28px);
+    }
+    @keyframes pulse{
+      0%{ transform: translate(-30px, -28px) scale(1); }
+      100%{ transform: translate(-30px, -28px) scale(1.06); }
+    }
+
+    /* modal */
+    #modal{
+      position:absolute;
+      inset:0;
+      display:none;
+      z-index:2000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .modal-backdrop{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+    }
+    .modal-card{
+      position:relative;
+      width:min(560px, 92vw);
+      border-radius: 22px;
+      background: rgba(255,255,255,.96);
+      border: 2px solid rgba(255,152,0,.55);
+      box-shadow: 0 26px 80px rgba(0,0,0,.35);
+      overflow:hidden;
+      z-index:1;
+      animation: pop .16s ease-out;
+    }
+    @keyframes pop{
+      from{ transform: translateY(10px) scale(.98); opacity:.6; }
+      to{ transform: translateY(0) scale(1); opacity:1; }
+    }
+    .modal-head{
+      padding:14px 18px;
+      background: linear-gradient(90deg, rgba(255,152,0,.18), rgba(255,82,82,.10));
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      font-weight: 1000;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .modal-head small{ font-weight:900; opacity:.7; }
+    .modal-body{
+      padding: 16px 18px 18px;
+      font-weight: 900;
+      line-height: 1.35;
+      text-align:center;
+      color:#182229;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      margin-top: 12px;
+      flex-wrap:wrap;
+    }
+    input[type="number"]{
+      width: 190px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,.12);
+      outline:none;
+      font-weight: 1000;
+      background:#fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      text-align:center;
+    }
+    button{
+      border:0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 1000;
+      cursor:pointer;
+      color:#1b1b1b;
+      background: linear-gradient(180deg, #ffd54f, #ffb300);
+      box-shadow: 0 10px 0 rgba(160, 90, 0, .65);
+      transition: transform .08s ease;
+    }
+    button.secondary{
+      background: linear-gradient(180deg,#eee,#d6d6d6);
+      box-shadow: 0 10px 0 rgba(0,0,0,.25);
+    }
+    button:active{
+      transform: translateY(3px);
+      box-shadow: 0 7px 0 rgba(160, 90, 0, .65);
+    }
+    button.secondary:active{
+      box-shadow: 0 7px 0 rgba(0,0,0,.25);
+    }
+
+    @media (max-width: 920px){
+      #game-board{ transform: scale(.92); transform-origin: top center; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-title">
+    🧺 <b>Pasar Dunia</b>
+    <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span>
+    <span class="kbd">SPASI</span>
+  </div>
+
+  <div id="game-board">
+    <div class="light-spot"></div>
+    <div class="path"></div>
+
+    <div class="hud">
+      <div class="glass-card">💰 <span class="chip">Rp<span id="uang-val">0</span></span></div>
+      <div class="glass-card">📦 Tas: <span class="chip green" id="isi-tas">Kosong</span></div>
+    </div>
+
+    <div class="progress">
+      <span class="pill on" id="pill-level">Level: 1</span>
+      <span class="pill" id="pill-task">Misi: -</span>
+      <span class="pill" id="pill-status">Status: -</span>
+    </div>
+
+    <div id="toast">Toast</div>
+
+    <!-- Kios Sari (Tomat) -->
+    <div class="shadow" style="width: 190px; height: 42px; top: 190px; left: 92px;"></div>
+    <div class="kios" id="obj-sari" style="top: 90px; left: 80px;">
+      <div class="seller">👩‍🌾</div>
+      <div class="kios-title">Ibu Sari</div>
+      <div class="item-tag">🍅 Tomat</div>
+    </div>
+
+    <!-- Kios Budi (Jeruk) - muncul saat Level 2 -->
+    <div class="shadow" id="shadow-budi" style="width: 190px; height: 42px; top: 190px; right: 92px; display:none;"></div>
+    <div class="kios green" id="obj-budi" style="top: 90px; right: 80px; display:none;">
+      <div class="seller">👨‍🌾</div>
+      <div class="kios-title">Pak Budi</div>
+      <div class="item-tag">🍊 Jeruk</div>
+    </div>
+
+    <!-- Player -->
+    <div class="shadow" id="shadow-pemain" style="width: 44px; height: 16px;"></div>
+    <div class="interact-ring" id="ring"></div>
+    <div id="pemain">🧍‍♂️</div>
+
+    <!-- Nenek -->
+    <div class="shadow" style="width: 64px; height: 22px; bottom: 98px; right: 98px;"></div>
+    <div class="npc" id="obj-nenek" style="bottom: 92px; right: 92px;">
+      <span style="font-size: 66px;">👵</span>
+      <span class="name-tag">Nenek</span>
+    </div>
+
+    <div id="hint-bar">Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 1.</div>
+
+    <!-- Modal -->
+    <div id="modal">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <span id="modal-title">Dialog</span>
+          <small id="modal-sub">Pasar Dunia</small>
+        </div>
+        <div class="modal-body" id="modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const pemain = document.getElementById('pemain');
+  const sPemain = document.getElementById('shadow-pemain');
+  const hintBar = document.getElementById('hint-bar');
+  const modal = document.getElementById('modal');
+  const ring = document.getElementById('ring');
+  const toast = document.getElementById('toast');
+
+  const objSari = document.getElementById('obj-sari');
+  const objBudi = document.getElementById('obj-budi');
+  const shadowBudi = document.getElementById('shadow-budi');
+
+  const uangEl = document.getElementById('uang-val');
+  const tasEl = document.getElementById('isi-tas');
+
+  const pillLevel = document.getElementById('pill-level');
+  const pillTask = document.getElementById('pill-task');
+  const pillStatus = document.getElementById('pill-status');
+
+  const BW = 860, BH = 540;
+
+  let pPos = { x: 410, y: 370 };
+  let gameActive = true;
+  let flip = 1;
+
+  // ===== GAME FLOW =====
+  // stage: "L1" -> "L2"
+  let stage = "L1";
+
+  // L1: START -> MISSION -> DONE
+  let l1 = { state: "START" };
+
+  // L2: LOCKED -> START -> MISSION -> CHECKOUT -> DONE
+  let l2 = { state: "LOCKED", hasTomat:false, hasJeruk:false };
+
+  let inventory = [];
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function dist(ax, ay, bx, by){ return Math.hypot(ax-bx, ay-by); }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toast.classList.remove('show'), 1300);
+  }
+
+  function openModal(title, sub, html){
+    gameActive = false;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-sub').textContent = sub || "Pasar Dunia";
+    document.getElementById('modal-content').innerHTML = html;
+    modal.style.display = 'flex';
+  }
+  function closeM(){
+    modal.style.display = 'none';
+    gameActive = true;
+    updateQuestHints();
+  }
+
+  modal.addEventListener('click', (e)=>{
+    if (e.target.classList.contains('modal-backdrop') && l1.state !== "START"){
+      closeM();
+    }
+  });
+
+  function updateInventoryUI(){
+    if (inventory.length === 0){
+      tasEl.textContent = "Kosong";
+    } else {
+      tasEl.textContent = inventory.join(" & ");
+    }
+  }
+
+  function updateProgress(){
+    pillLevel.textContent = "Level: " + (stage === "L1" ? "1" : "2");
+
+    if (stage === "L1"){
+      pillTask.textContent = "Misi: Beli 🍅 Tomat";
+      pillStatus.textContent = "Status: " + l1.state;
+    } else {
+      pillTask.textContent = "Misi: Beli 🍅 + 🍊";
+      pillStatus.textContent = "Status: " + l2.state;
+    }
+
+    document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+    pillLevel.classList.add('on');
+  }
+
+  function updateLayers(){
+    pemain.style.left = pPos.x + 'px';
+    pemain.style.top  = pPos.y + 'px';
+    pemain.style.zIndex = Math.floor(pPos.y + 60);
+    pemain.style.setProperty('--flip', flip);
+
+    sPemain.style.left = (pPos.x + 10) + 'px';
+    sPemain.style.top  = (pPos.y + 52) + 'px';
+
+    ring.style.left = pPos.x + 'px';
+    ring.style.top  = pPos.y + 'px';
+
+    // static sorting
+    objSari.style.zIndex = 200;
+    objBudi.style.zIndex = 200;
+    document.getElementById('obj-nenek').style.zIndex = 430;
+
+    updateProgress();
+  }
+
+  function checkCollision(nx, ny){
+    // kios Sari meja
+    if (nx < 80 + 210 && nx + 40 > 80 && ny < 90 + 150 && ny + 40 > 158) return true;
+
+    // kios Budi meja (kalau muncul)
+    if (objBudi.style.display !== "none"){
+      const bx = BW - 80 - 210;
+      if (nx < bx + 210 && nx + 40 > bx && ny < 90 + 150 && ny + 40 > 158) return true;
+    }
+
+    // nenek bawah
+    const nenekX = BW - 92 - 66;
+    const nenekY = BH - 92 - 66;
+    if (nx < nenekX + 60 && nx + 40 > nenekX && ny < nenekY + 60 && ny + 40 > nenekY + 32) return true;
+
+    return false;
+  }
+
+  // movement
+  window.addEventListener('keydown', (e)=>{
+    if (!gameActive) return;
+
+    const speed = 14;
+    let nextX = pPos.x;
+    let nextY = pPos.y;
+
+    if (e.key === 'ArrowUp') nextY -= speed;
+    if (e.key === 'ArrowDown') nextY += speed;
+    if (e.key === 'ArrowLeft') { nextX -= speed; flip = 1; }
+    if (e.key === 'ArrowRight'){ nextX += speed; flip =  -1; }
+
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      pemain.classList.add('walk');
+      pemain.textContent = "🏃‍♂️";
+    }
+
+    if (!checkCollision(nextX, nextY)){
+      pPos.x = clamp(nextX, 0, BW - 60);
+      pPos.y = clamp(nextY, 0, BH - 80);
+    }
+
+    updateLayers();
+    updateQuestHints();
+  });
+
+  window.addEventListener('keyup', (e)=>{
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      pemain.classList.remove('walk');
+      pemain.textContent = "🧍‍♂️";
+    }
+  });
+
+  // distances
+  function nearNenek(){ return dist(pPos.x, pPos.y, BW - 92 - 66, BH - 92 - 66) < 92; }
+  function nearSari(){ return dist(pPos.x, pPos.y, 120, 170) < 120; }
+  function nearBudi(){
+    const bx = BW - 80 - 210 + 60;
+    return dist(pPos.x, pPos.y, bx, 170) < 120;
+  }
+
+  function updateQuestHints(){
+    let showRing = false;
+
+    if (nearNenek()){
+      showRing = true;
+      if (stage === "L1"){
+        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk bicara dengan Nenek (Level 1)";
+      } else {
+        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk bicara dengan Nenek (Level 2)";
+      }
+    } else if (nearSari()){
+      if (stage === "L1" && l1.state === "MISSION"){
+        hintBar.innerHTML = "Tekan <b>SPASI</b> untuk belanja 🍅 (Level 1)";
+        showRing = true;
+      } else if (stage === "L2" && l2.state === "MISSION" && !l2.hasTomat){
+        hintBar.innerHTML = "Tekan <b>SPASI</b> beli 🍅 Tomat";
+        showRing = true;
+      } else {
+        hintBar.innerHTML = stage === "L1" ? "Lanjutkan misi Level 1…" : "Lanjutkan misi Level 2…";
+      }
+    } else if (nearBudi()){
+      if (stage === "L2" && l2.state === "MISSION" && !l2.hasJeruk){
+        hintBar.innerHTML = "Tekan <b>SPASI</b> beli 🍊 Jeruk";
+        showRing = true;
+      } else {
+        hintBar.innerHTML = "Lanjutkan misi Level 2…";
+      }
+    } else {
+      if (stage === "L1"){
+        hintBar.innerHTML =
+          (l1.state === "START") ? "Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 1." :
+          (l1.state === "MISSION") ? "Pergi ke <b>Ibu Sari</b> beli 🍅 Tomat." :
+          "Kembalikan 🍅 Tomat ke <b>Nenek</b>.";
+      } else {
+        hintBar.innerHTML =
+          (l2.state === "START") ? "Dekati <b>Nenek</b> lalu tekan <b>SPASI</b> untuk memulai Level 2." :
+          (l2.state === "MISSION") ? "Beli <b>Tomat</b> & <b>Jeruk</b>." :
+          (l2.state === "CHECKOUT") ? "Jawab kasir: hitung <b>kembalian</b>." :
+          "Antar belanjaan ke <b>Nenek</b>.";
+      }
+    }
+
+    ring.style.opacity = showRing ? "1" : "0";
+    updateProgress();
+  }
+
+  // SPASI
+  window.addEventListener('keypress', (e)=>{
+    if (e.code !== 'Space') return;
+    if (!gameActive) return;
+
+    if (nearNenek()){
+      interactNenek();
+      return;
+    }
+    if (nearSari()){
+      if (stage === "L1" && l1.state === "MISSION") interactSari_L1();
+      if (stage === "L2" && l2.state === "MISSION" && !l2.hasTomat) shop_L2("Tomat");
+      return;
+    }
+    if (nearBudi()){
+      if (stage === "L2" && l2.state === "MISSION" && !l2.hasJeruk) shop_L2("Jeruk");
+      return;
+    }
+  });
+
+  // ===== NENEK =====
+  function interactNenek(){
+    if (stage === "L1"){
+      if (l1.state === "START"){
+        openModal("Level 1", "Misi Tomat", `
+          👵 <b>Nenek</b>: Tolong belikan <b>1 Tomat</b> ya! Ini <b>Rp5.000</b>.<br>
+          <div class="row">
+            <button onclick="startL1()">Oke Nek!</button>
+            <button class="secondary" onclick="closeM()">Nanti</button>
+          </div>
+        `);
+      } else if (l1.state === "DONE"){
+        // selesai Level 1 -> buka Level 2 otomatis
+        openModal("Level 1 Selesai!", "Lanjut Level 2", `
+          👵 <b>Nenek</b>: Makasih ya! Sekarang ada misi lagi 😊<br>
+          <div class="row">
+            <button onclick="unlockL2()">Lanjut Level 2</button>
+          </div>
+        `);
+      } else {
+        openModal("Level 1", "Pengingat", `
+          👵 <b>Nenek</b>: Jangan lupa tomatnya ya 😄<br>
+          <div class="row"><button onclick="closeM()">Siap!</button></div>
+        `);
+      }
+      return;
+    }
+
+    // stage L2
+    if (l2.state === "START"){
+      openModal("Level 2", "Misi Tomat & Jeruk", `
+        👵 <b>Nenek</b>: Tolong belikan <b>Tomat (Rp2.000)</b> dan <b>Jeruk (Rp3.000)</b>.<br>
+        Ini uang <b>Rp10.000</b>.<br>
+        <div class="row">
+          <button onclick="startL2()">Siap Nek!</button>
+          <button class="secondary" onclick="closeM()">Nanti</button>
+        </div>
+      `);
+    } else if (l2.state === "DONE"){
+      openModal("Level 2 Selesai!", "Mantap!", `
+        👵 <b>Nenek</b>: Wah lengkap! Terima kasih sayang!<br>
+        <div class="row">
+          <button onclick="location.reload()">Main Lagi</button>
+        </div>
+      `);
+    } else {
+      const have = [];
+      if (l2.hasTomat) have.push("🍅 Tomat");
+      if (l2.hasJeruk) have.push("🍊 Jeruk");
+      openModal("Level 2", "Cek Belanjaan", `
+        👵 <b>Nenek</b>: Kamu sudah punya: <b>${have.length ? have.join(" & ") : "belum ada"}</b><br>
+        ${l2.state === "CHECKOUT" ? "Sekarang hitung <b>kembalian</b> ya!" : "Ayo dilanjut belanjanya 😊"}
+        <div class="row"><button onclick="closeM()">Oke</button></div>
+      `);
+    }
+  }
+
+  // ===== LEVEL 1 =====
+  function startL1(){
+    l1.state = "MISSION";
+    uangEl.textContent = "5000";
+    closeM();
+    showToast("Level 1 dimulai: beli Tomat!");
+    updateQuestHints();
+  }
+
+  function interactSari_L1(){
+    openModal("Kios Ibu Sari", "Belanja Tomat (Level 1)", `
+      👩‍🌾 Harga tomat <b>Rp2.000</b>.<br>
+      Kamu bayar <b>Rp5.000</b> → berapa <b>kembaliannya</b>?<br>
+      <div class="row">
+        <input type="number" id="ansL1" placeholder="Jawaban..." />
+        <button onclick="payL1()">Bayar</button>
+        <button class="secondary" onclick="closeM()">Batal</button>
+      </div>
+    `);
+    setTimeout(()=> document.getElementById('ansL1')?.focus(), 50);
+  }
+
+  function payL1(){
+    const val = document.getElementById('ansL1').value;
+    if (val === "3000"){
+      inventory = ["🍅 Tomat"];
+      updateInventoryUI();
+      uangEl.textContent = "3000";
+      l1.state = "DONE";
+      showToast("Benar! Tomat didapat ✅");
+      closeM();
+      updateQuestHints();
+    } else {
+      alert("Salah hitung! 5000 - 2000 = 3000");
+    }
+  }
+
+  function unlockL2(){
+    // pindah stage + reset barang/uang untuk level 2
+    stage = "L2";
+    l2.state = "START";
+    l2.hasTomat = false;
+    l2.hasJeruk = false;
+
+    inventory = [];
+    updateInventoryUI();
+    uangEl.textContent = "0";
+
+    // munculkan kios budi
+    objBudi.style.display = "flex";
+    shadowBudi.style.display = "block";
+
+    closeM();
+    showToast("Level 2 terbuka!");
+    updateQuestHints();
+  }
+
+  // ===== LEVEL 2 =====
+  function startL2(){
+    l2.state = "MISSION";
+    uangEl.textContent = "10000";
+    closeM();
+    showToast("Level 2 dimulai: Tomat & Jeruk!");
+    updateQuestHints();
+  }
+
+  function shop_L2(item){
+    if (item === "Tomat" && l2.hasTomat) return alert("Sudah beli Tomat!");
+    if (item === "Jeruk" && l2.hasJeruk) return alert("Sudah beli Jeruk!");
+
+    const price = (item === "Tomat") ? 2000 : 3000;
+    const seller = (item === "Tomat") ? "Ibu Sari" : "Pak Budi";
+    const emoji  = (item === "Tomat") ? "🍅" : "🍊";
+    openModal("Belanja", seller, `
+      ${item==="Tomat" ? "👩‍🌾" : "👨‍🌾"} <b>${seller}</b>: Harga ${emoji} <b>${item}</b> <b>Rp${price.toLocaleString('id-ID')}</b>.<br>
+      <div class="row">
+        <button onclick="buyL2('${item}')">Beli</button>
+        <button class="secondary" onclick="closeM()">Batal</button>
+      </div>
+    `);
+  }
+
+  function buyL2(item){
+    if (item === "Tomat"){ l2.hasTomat = true; inventory.push("🍅 Tomat"); }
+    if (item === "Jeruk"){ l2.hasJeruk = true; inventory.push("🍊 Jeruk"); }
+    updateInventoryUI();
+    closeM();
+    showToast("Dapat " + item + " ✅");
+
+    if (l2.hasTomat && l2.hasJeruk){
+      l2.state = "CHECKOUT";
+      showToast("Barang lengkap! Hitung kembalian…");
+      openCheckoutL2();
+    }
+    updateQuestHints();
+  }
+
+  function openCheckoutL2(){
+    openModal("Kasir Akhir", "Hitung Kembalian", `
+      Total belanja: <b>Rp2.000 + Rp3.000 = Rp5.000</b><br>
+      Bayar: <b>Rp10.000</b><br>
+      Berapa kembaliannya?<br>
+      <div class="row">
+        <input type="number" id="ansL2" placeholder="Jawaban..." />
+        <button onclick="payL2()">Bayar</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="closeM()">Nanti dulu</button>
+      </div>
+    `);
+    setTimeout(()=> document.getElementById('ansL2')?.focus(), 50);
+  }
+
+  function payL2(){
+    const val = document.getElementById('ansL2').value;
+    if (val === "5000"){
+      uangEl.textContent = "5000";
+      l2.state = "DONE";
+      showToast("Tepat! Kembalian Rp5.000 ✅");
+      closeM();
+      updateQuestHints();
+    } else {
+      alert("Coba lagi: 10.000 - 5.000 = 5.000");
+    }
+  }
+
+  // expose onclick
+  window.closeM = closeM;
+  window.startL1 = startL1;
+  window.payL1 = payL1;
+  window.unlockL2 = unlockL2;
+
+  window.startL2 = startL2;
+  window.buyL2 = buyL2;
+  window.payL2 = payL2;
+
+  // init
+  updateLayers();
+  updateQuestHints();
+</script>
+</body>
+</html>
